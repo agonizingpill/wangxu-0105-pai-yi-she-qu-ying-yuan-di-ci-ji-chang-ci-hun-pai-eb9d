@@ -51,9 +51,14 @@ def retract_right(conn,data):
     if expected!=permission["version"] or permission["state"]!="valid":
         raise BusinessError("Projection permission has already changed")
     reason=value(data,"reason",minimum=4)
+    moment=integer(data,"as_of") if "as_of" in data else permission["opens"]
     conn.execute("UPDATE playback_rights SET state='revoked',version=version+1 WHERE code=?", (permission["code"],))
     transition(conn,permission["code"],"projection-right-revoked",reason)
-    return right(conn,permission["code"])
+    from domain import waitlist
+    reclaimed=waitlist.reclaim_for_permit(conn,permission["code"],moment)
+    result=right(conn,permission["code"])
+    result["reclaimed_holds"]=reclaimed
+    return result
 
 
 def authorize(conn, key, screening, config):

@@ -75,3 +75,20 @@ CREATE TABLE shortlist_retractions(
 CREATE TABLE cinema_desk_events(
   id INTEGER PRIMARY KEY, subject TEXT NOT NULL, transition TEXT NOT NULL, detail TEXT NOT NULL
 );
+CREATE TABLE waitlist_entries(
+  code TEXT PRIMARY KEY, audience TEXT NOT NULL REFERENCES audience_profiles(code),
+  showing TEXT NOT NULL REFERENCES event_showings(code), preferred_rank INTEGER NOT NULL CHECK(preferred_rank>0),
+  joined_at INTEGER NOT NULL,
+  state TEXT NOT NULL CHECK(state IN ('waiting','holding','confirmed','released','reclaimed')),
+  seat_code TEXT REFERENCES refunded_seats(code), held_until INTEGER,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX waitlist_state ON waitlist_entries(state,joined_at);
+CREATE UNIQUE INDEX waitlist_open_choice ON waitlist_entries(audience,showing)
+  WHERE state IN ('waiting','holding');
+CREATE TABLE refunded_seats(
+  code TEXT PRIMARY KEY, receipt TEXT NOT NULL UNIQUE, showing TEXT NOT NULL REFERENCES event_showings(code),
+  refunded_at INTEGER NOT NULL, hold_ttl INTEGER NOT NULL CHECK(hold_ttl BETWEEN 60 AND 86400),
+  status TEXT NOT NULL CHECK(status IN ('available','held','confirmed','quarantined'))
+);
+CREATE INDEX refunded_seat_pool ON refunded_seats(showing,status);

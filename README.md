@@ -29,4 +29,4 @@ docker compose up -d --build --wait
 
 网关通过 `POST /session` 收 `role` 和 `password`，演示密码为 `admin-demo`、`operator-demo`、`viewer-demo`。以令牌通过 `POST /commands/<command>` 执行操作。 `GET /health` 查服务，`python3 -m app commands --role operator` 列命令。
 
-全部模块用 Python 3.11.2 标准库。SQLite 保存排片版本、试映、观众同意、名单与反馈。参见 [放映流程](docs/screening-revisions.md)、[混排解释](docs/quiet-ranking.md) 与 [名单回收](docs/shortlist-lifecycle.md)。MIT License。
+全部模块用 Python 3.11.2 标准库。SQLite 保存排片版本、试映、观众同意、名单与反馈。参见 [放映流程](docs/screening-revisions.md)、[混排解释](docs/quiet-ranking.md)、[名单回收](docs/shortlist-lifecycle.md) 与 [候补退票补位](docs/waitlist-backfill.md)。MIT License。
